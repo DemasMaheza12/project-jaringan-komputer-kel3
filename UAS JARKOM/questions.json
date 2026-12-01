@@ -1,0 +1,27 @@
+[
+  {
+    "question": "Protokol transport yang andal dan menjamin urutan data adalah...",
+    "options": ["TCP", "UDP", "ARP", "ICMP"],
+    "answer": "A"
+  },
+  {
+    "question": "Alamat IPv4 memiliki panjang berapa bit?",
+    "options": ["8", "16", "32", "64"],
+    "answer": "C"
+  },
+  {
+    "question": "Perangkat yang meneruskan frame berdasarkan MAC address adalah...",
+    "options": ["Hub", "Switch", "Repeater", "Modem"],
+    "answer": "B"
+  },
+  {
+    "question": "Proses pembuka koneksi TCP (SYN, SYN-ACK, ACK) disebut...",
+    "options": ["Broadcast", "DNS lookup", "Two-way handshake", "Three-way handshake"],
+    "answer": "D"
+  },
+  {
+    "question": "Pada model TCP/IP, alamat IP berada di layer...",
+    "options": ["Application", "Transport", "Internet", "Network Access"],
+    "answer": "C"
+  }
+]
