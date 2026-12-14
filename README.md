@@ -1,7 +1,7 @@
 # project-jaringan-komputer-kel3
 # LAN Quiz Application
 
-**Multiplayer Quiz over LAN using TCP Socket Programming**
+**Client-Server Quiz over LAN using TCP Socket Programming**
 
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 ![Protocol](https://img.shields.io/badge/Protocol-TCP-2563EB)
@@ -10,114 +10,154 @@
 
 ## Overview
 
-LAN Quiz Application merupakan project UAS mata kuliah Jaringan Komputer yang mengadaptasi konsep kuis multiplayer seperti Quizizz ke dalam aplikasi berbasis Python. Aplikasi dirancang dengan arsitektur client-server, sehingga beberapa peserta dapat mengikuti kuis secara bersamaan melalui jaringan lokal (LAN) tanpa membutuhkan koneksi internet.
+LAN Quiz Application merupakan project UAS mata kuliah Jaringan Komputer yang mengadaptasi konsep kuis digital seperti Quizizz ke dalam aplikasi berbasis Python. Aplikasi menerapkan arsitektur client-server agar peserta dapat mengikuti kuis melalui jaringan lokal (LAN) tanpa membutuhkan koneksi internet.
 
-Server berperan sebagai host yang mengatur jalannya kuis, mengirim pertanyaan, menerima jawaban, dan menghitung skor peserta. Client berperan sebagai peserta yang mengikuti kuis melalui koneksi TCP.
+Server berperan sebagai host yang memuat pertanyaan, menerima koneksi client, mengatur jalannya kuis, memeriksa jawaban, dan menghitung skor. Client berperan sebagai peserta yang terhubung ke server melalui TCP Socket untuk menerima pertanyaan dan mengirimkan jawaban. Pada implementasi repository saat ini, satu client dilayani dalam satu sesi kuis; dukungan beberapa client secara bersamaan belum diterapkan.
 
 ## Features
 
-- Multiplayer quiz melalui jaringan lokal.
-- Lobby untuk peserta dan kontrol kuis oleh host.
-- Pertanyaan pilihan ganda dan pengiriman jawaban melalui TCP socket.
-- Koreksi jawaban dan perhitungan skor di server.
-- Final score dan leaderboard peserta.
+- Koneksi client-server melalui jaringan lokal menggunakan TCP Socket.
+- Lobby untuk proses pendaftaran peserta dan kontrol mulai kuis oleh host.
+- Pertanyaan pilihan ganda yang dimuat dari `questions.json`.
+- Pengiriman pertanyaan dan jawaban menggunakan format JSON.
+- Validasi jawaban, koreksi, dan perhitungan skor di sisi server.
+- Tampilan hasil akhir dan leaderboard berdasarkan skor sesi.
 
 ## Tech Stack
 
 | Teknologi | Kegunaan |
 | --- | --- |
 | Python 3 | Bahasa pemrograman utama |
-| Socket | Komunikasi TCP client-server |
-| Threading | Penanganan beberapa client secara bersamaan |
-| JSON | Format pertukaran data |
+| Socket | Komunikasi client-server menggunakan TCP |
+| Threading | Menjalankan proses jaringan secara terpisah dari antarmuka TUI |
+| JSON | Format pertukaran data terstruktur dengan newline delimiter (`\n`) |
+| Textual | Pustaka untuk membangun Terminal User Interface (TUI) |
+| Rich | Pemformatan teks dan tampilan pada terminal |
 | Ethernet LAN | Media komunikasi antarperangkat |
-| Wireshark | Alat bantu analisis komunikasi jaringan |
+| Wireshark | Alat bantu untuk mengamati dan menganalisis paket jaringan saat pengujian |
 
 ## Network Architecture
 
-Aplikasi menggunakan arsitektur **single-server, multi-client**. Setiap peserta terhubung ke server melalui koneksi TCP masing-masing. Topologi star menggunakan switch memungkinkan beberapa komputer berkomunikasi melalui kabel Ethernet.
+Aplikasi menggunakan arsitektur **client-server**. Pada pengujian jaringan, satu laptop berperan sebagai server/host dan satu laptop lainnya sebagai client. Kedua perangkat dihubungkan secara langsung menggunakan kabel Ethernet tanpa switch, sehingga membentuk koneksi *point-to-point*. Implementasi server pada repository saat ini melayani satu client dalam satu sesi kuis.
 
 ```mermaid
-flowchart TD
-    S["Server + Host<br/>192.168.10.1:5000"] <-->|Ethernet| SW[LAN Switch]
-    SW <-->|Ethernet| C1["Client 1<br/>192.168.10.2"]
-    SW <-->|Ethernet| C2["Client 2<br/>192.168.10.3"]
-    SW <-->|Ethernet| C3["Client 3<br/>192.168.10.4"]
+flowchart LR
+    A["Laptop A<br/>SERVER / HOST<br/>192.168.10.1<br/>Port 5000"]
+    B["Laptop B<br/>CLIENT / PESERTA<br/>192.168.10.2"]
+    A <-->|"Kabel Ethernet langsung<br/>TCP Socket"| B
 ```
 
 ## How It Works
 
 ```mermaid
 sequenceDiagram
+    autonumber
     participant C as Client
     participant S as Server / Host
+
+    Note over C,S: TCP Three-Way Handshake
     C->>S: SYN
     S-->>C: SYN-ACK
     C->>S: ACK
+
     C->>S: JOIN (nama peserta)
     S-->>C: JOIN_OK
+
     Note over S: Host memulai kuis
     S-->>C: START_QUIZ
-    loop Setiap pertanyaan
+
+    loop Untuk setiap pertanyaan
         S-->>C: QUESTION
         C->>S: ANSWER
         Note over S: Validasi dan koreksi jawaban
         S-->>C: RESULT (koreksi dan skor)
     end
-    S-->>C: FINAL_SCORE (leaderboard)
+
+    S-->>C: FINAL_SCORE (skor dan leaderboard)
     S-->>C: END
+
     Note over C,S: Penutupan koneksi TCP
 ```
 
-TCP three-way handshake berlangsung otomatis ketika client membentuk koneksi ke server. Setelah terhubung, kedua aplikasi bertukar pesan JSON dengan pemisah newline (`\n`). TCP dipilih karena menyediakan pengiriman data yang andal dan berurutan selama koneksi berfungsi.
+TCP three-way handshake berlangsung otomatis ketika client membentuk koneksi ke server. Setelah koneksi terbentuk, server dan client bertukar pesan JSON yang diakhiri dengan newline (`\n`). Mekanisme newline delimiter digunakan untuk menandai batas setiap pesan karena TCP merupakan aliran byte (*byte stream*). TCP dipilih karena menyediakan pengiriman data yang andal dan menjaga urutan byte selama koneksi berlangsung.
 
 ## Getting Started
 
 ### Requirements
 
 - Python 3 pada perangkat server dan client.
-- Minimal dua komputer atau laptop dengan koneksi Ethernet.
-- Kabel LAN, serta switch atau adaptor Ethernet jika diperlukan.
+- Dua komputer atau laptop dengan antarmuka Ethernet.
+- Kabel Ethernet untuk menghubungkan kedua perangkat secara langsung.
+- Alamat IPv4 kedua perangkat berada dalam subnet yang sama.
+- Akses TCP port `5000` diizinkan pada firewall perangkat server.
+- Untuk menjalankan versi TUI, instal pustaka `textual` dan `rich` pada perangkat yang menjalankan aplikasi TUI.
 
 ### Network Configuration
 
-Contoh konfigurasi IPv4 statis untuk jaringan lokal:
+Konfigurasi IPv4 statis yang digunakan pada pengujian dua perangkat:
 
-| Device | IP Address |
-| --- | --- |
-| Server | `192.168.10.1` |
-| Client 1 | `192.168.10.2` |
-| Client 2 | `192.168.10.3` |
-| Client 3 | `192.168.10.4` |
+| Device | Role | IP Address |
+| --- | --- | --- |
+| Laptop A | Server / Host | `192.168.10.1` |
+| Laptop B | Client | `192.168.10.2` |
 
 Subnet mask: `255.255.255.0`  
-Server port: `5000/TCP`
+Server port: `5000/TCP`  
+Connection: Kabel Ethernet langsung antar-laptop (tanpa switch).
 
-Pastikan perangkat berada pada subnet yang sama dan firewall mengizinkan koneksi ke port TCP server pada jaringan privat. Gunakan kabel Ethernet hasil praktikum untuk demonstrasi UAS.
+Pastikan alamat IP server dan client berada pada subnet yang sama. Firewall pada laptop server juga harus mengizinkan koneksi masuk melalui TCP port `5000`. Gunakan kabel Ethernet hasil praktikum untuk pengujian dan demonstrasi project.
 
 ### Running the Application
 
-Unduh atau clone repository, kemudian buka terminal pada direktori project. Contoh perintah untuk entry point CLI:
-
-**1. Start server**
+Clone repository, kemudian buka terminal pada folder project:
 
 ```bash
-python server.py
+git clone https://github.com/DemasMaheza12/project-jaringan-komputer-kel3.git
+cd project-jaringan-komputer-kel3
+cd "UAS JARKOM"
 ```
 
-**2. Start client**
+Aplikasi menyediakan dua pilihan antarmuka, yaitu CLI dan TUI.
 
-Jalankan pada komputer peserta:
+**A. Menjalankan versi CLI**
 
-```bash
-python client.py
-```
+1. Jalankan server pada laptop yang berperan sebagai host:
 
-**3. Join the quiz**
+   ```bash
+   python server.py
+   ```
 
-Arahkan client ke alamat IP server dan port yang digunakan. Masukkan nama peserta, tunggu host memulai sesi, jawab pertanyaan, lalu lihat hasil akhir kuis.
+2. Jalankan client pada laptop peserta dengan memasukkan IP server:
 
-> Sesuaikan alamat IP, port, dan perintah di atas dengan konfigurasi serta entry point aplikasi yang digunakan.
+   ```bash
+   python client.py 192.168.10.1
+   ```
+
+3. Masukkan nama peserta pada client. Setelah peserta berhasil bergabung, host menekan `Enter` pada terminal server untuk memulai kuis.
+
+**B. Menjalankan versi TUI**
+
+1. Instal dependensi TUI pada perangkat server dan client:
+
+   ```bash
+   python -m pip install textual rich
+   ```
+
+2. Jalankan server TUI pada laptop host:
+
+   ```bash
+   python server_tui.py
+   ```
+
+3. Jalankan client TUI pada laptop peserta dengan memasukkan IP server sebagai argumen:
+
+   ```bash
+   python client_tui.py 192.168.10.1
+   ```
+
+4. Masukkan nama peserta dan alamat IP server pada tampilan client. Setelah peserta berhasil bergabung, host menekan `Enter` pada aplikasi server TUI untuk memulai kuis.
+
+Pastikan server dijalankan terlebih dahulu sebelum client melakukan koneksi. Sesuaikan alamat IP dengan konfigurasi jaringan yang digunakan. Untuk versi TUI, pustaka `textual` dan `rich` harus tersedia pada perangkat yang menjalankan aplikasi tersebut.
 
 ## Team
 
@@ -132,4 +172,4 @@ Project ini dikembangkan oleh kelompok yang terdiri dari empat anggota dengan pe
 
 ## About This Project
 
-Project ini berfokus pada penerapan socket programming, komunikasi client-server, TCP/IP, multithreading, serta pertukaran data secara langsung melalui jaringan LAN Ethernet sebagai bagian dari pembelajaran mata kuliah Jaringan Komputer.
+Project ini berfokus pada penerapan socket programming, komunikasi client-server menggunakan TCP/IP, pertukaran pesan JSON dengan newline delimiter, serta penggunaan jaringan LAN Ethernet sebagai media komunikasi antarkomputer. Aplikasi dikembangkan sebagai bagian dari pembelajaran mata kuliah Jaringan Komputer.
