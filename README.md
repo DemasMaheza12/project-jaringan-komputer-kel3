@@ -90,7 +90,7 @@ TCP three-way handshake berlangsung otomatis ketika client membentuk koneksi ke 
 - Kabel Ethernet untuk menghubungkan kedua perangkat secara langsung.
 - Alamat IPv4 kedua perangkat berada dalam subnet yang sama.
 - Akses TCP port `5000` diizinkan pada firewall perangkat server.
-- Untuk menjalankan versi TUI, instal pustaka `textual` dan `rich` pada perangkat yang menjalankan aplikasi TUI.
+- Pustaka `textual` dan `rich` terinstal pada perangkat server dan client.
 
 ### Network Configuration
 
@@ -117,25 +117,7 @@ cd project-jaringan-komputer-kel3
 cd "UAS JARKOM"
 ```
 
-Aplikasi menyediakan dua pilihan antarmuka, yaitu CLI dan TUI.
-
-**A. Menjalankan versi CLI**
-
-1. Jalankan server pada laptop yang berperan sebagai host:
-
-   ```bash
-   python server.py
-   ```
-
-2. Jalankan client pada laptop peserta dengan memasukkan IP server:
-
-   ```bash
-   python client.py 192.168.10.1
-   ```
-
-3. Masukkan nama peserta pada client. Setelah peserta berhasil bergabung, host menekan `Enter` pada terminal server untuk memulai kuis.
-
-**B. Menjalankan versi TUI**
+Aplikasi dijalankan dalam bentuk Terminal User Interface (TUI) menggunakan Textual.
 
 1. Instal dependensi TUI pada perangkat server dan client:
 
@@ -157,7 +139,7 @@ Aplikasi menyediakan dua pilihan antarmuka, yaitu CLI dan TUI.
 
 4. Masukkan nama peserta dan alamat IP server pada tampilan client. Setelah peserta berhasil bergabung, host menekan `Enter` pada aplikasi server TUI untuk memulai kuis.
 
-Pastikan server dijalankan terlebih dahulu sebelum client melakukan koneksi. Sesuaikan alamat IP dengan konfigurasi jaringan yang digunakan. Untuk versi TUI, pustaka `textual` dan `rich` harus tersedia pada perangkat yang menjalankan aplikasi tersebut.
+Pastikan server dijalankan terlebih dahulu sebelum client melakukan koneksi. Sesuaikan alamat IP dengan konfigurasi jaringan yang digunakan. Pustaka `textual` dan `rich` harus tersedia pada perangkat yang menjalankan aplikasi tersebut.
 
 ## Team
 
